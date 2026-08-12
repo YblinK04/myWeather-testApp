@@ -7,7 +7,7 @@ import {
   useSelectedLocation,
   useWeatherUnit,
   useStoreActions,
-  useStoreHasHydrated, 
+  useStoreHasHydrated,
 } from '@/store/selectors';
 
 import { CurrentWeather } from './CurrentWeather';
@@ -20,7 +20,7 @@ export function WeatherDashboard() {
   const weather = useWeatherData();
   const location = useSelectedLocation();
   const unit = useWeatherUnit();
-  const hasHydrated = useStoreHasHydrated(); 
+  const hasHydrated = useStoreHasHydrated();
 
   const { isLoading, error } = useWeatherStatus();
   const { fetchWeather } = useStoreActions();
@@ -34,7 +34,7 @@ export function WeatherDashboard() {
   }, [hasHydrated, location, weather, isLoading, error, fetchWeather]);
 
   if (!hasHydrated) {
-    return <WeatherSkeleton />;
+    return null;
   }
 
   if (isLoading && !weather) {

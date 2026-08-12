@@ -71,8 +71,9 @@ export function useGeolocation() {
         }
       },
       {
-        timeout: 7000,
-        enableHighAccuracy: false,
+         timeout: 15000,
+         enableHighAccuracy: false,
+         maximumAge: 300000,
       }
     );
   };

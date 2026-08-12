@@ -153,7 +153,6 @@ export const useAppStore = create<WeatherState>()(
       ),
       partialize: (state) => ({
         selectedLocation: state.selectedLocation,
-        weatherData: state.weatherData,
         searchHistory: state.searchHistory,
         unit: state.unit,
         theme: state.theme,

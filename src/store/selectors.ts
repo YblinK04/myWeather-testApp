@@ -13,7 +13,6 @@ export const useWeatherStatus = () => useAppStore(
   }))
 );
 export const useResetWeather = () => useAppStore((state) => state.actions.resetWeather);
-export const useWeatherTheme = () => useAppStore((state) => state.theme);
-export const useSetTheme = () =>  useAppStore((state) => state.actions.setTheme);
+
 
 export const useStoreActions = () => useAppStore((s) => s.actions);

@@ -5,14 +5,12 @@ import { AppLocation } from '@/shared/schemas/geocode.schema';
 import { AppWeather, AppWeatherError } from '@/shared/schemas/weather.schema';
 import { getWeather } from '@/shared/api/client';
 
-
 interface WeatherState {
   selectedLocation: AppLocation | null;
   weatherData: AppWeather | null;
   searchHistory: AppLocation[];
 
   unit: 'C' | 'F';
-  theme: 'light' | 'dark';
 
   isWeatherLoading: boolean;
   weatherError: AppWeatherError | null;
@@ -20,7 +18,6 @@ interface WeatherState {
 
   actions: {
     setUnit: (unit: 'C' | 'F') => void;
-    setTheme: (theme: 'light' | 'dark') => void;
     selectLocation: (location: AppLocation) => void;
     removeFromHistory: (id: string) => void;
     resetWeather: () => void;
@@ -28,7 +25,6 @@ interface WeatherState {
     fetchWeather: (location: AppLocation) => Promise<void>;
   };
 }
-
 
 let currentAbortController: AbortController | null = null;
 
@@ -40,19 +36,14 @@ export const useAppStore = create<WeatherState>()(
       searchHistory: [],
 
       unit: 'C',
-      theme: 'light',
-
       isWeatherLoading: false,
       weatherError: null,
       hasHydrated: false,
 
-
-        actions: {
+      actions: {
         setUnit: (unit) => set({ unit }),
 
-        setTheme: (theme) => set({ theme }),
-
-          selectLocation: (location) => {
+        selectLocation: (location) => {
           const history = get().searchHistory.filter(
             item => item.id !== location.id
           );
@@ -66,7 +57,7 @@ export const useAppStore = create<WeatherState>()(
           get().actions.fetchWeather(location);
         },
 
-          removeFromHistory: (id) => {
+        removeFromHistory: (id) => {
           set(state => ({
             searchHistory: state.searchHistory.filter(
               item => item.id !== id
@@ -86,7 +77,6 @@ export const useAppStore = create<WeatherState>()(
           });
         },
 
-
         setHasHydrated: (value) => {
           set({ hasHydrated: value });
         },
@@ -102,7 +92,7 @@ export const useAppStore = create<WeatherState>()(
             weatherError: null,
           });
 
-            try {
+          try {
             const data = await getWeather(
               location.lat,
               location.lon,
@@ -110,11 +100,10 @@ export const useAppStore = create<WeatherState>()(
             );
              
             if (controller.signal.aborted) return;
-             set({
+            set({
               weatherData: data,
               isWeatherLoading: false,
             });
-
 
           } catch (error) {
             if (
@@ -124,9 +113,8 @@ export const useAppStore = create<WeatherState>()(
               return;
             }
 
-
             if (controller.signal.aborted) return;
-             set({
+            set({
               weatherError: {
                 code: 'SERVER_ERROR',
                 message: 'Не удалось загрузить данные о погоде.',
@@ -136,28 +124,22 @@ export const useAppStore = create<WeatherState>()(
             });
 
           } finally {
-
             if (currentAbortController === controller) {
               currentAbortController = null;
             }
-
           }
         },
       },
     }),
-      {
+    {
       name: 'iweather-storage',
-
-      storage: createJSONStorage(
-        () => localStorage
-      ),
+      storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         selectedLocation: state.selectedLocation,
         searchHistory: state.searchHistory,
         unit: state.unit,
-        theme: state.theme,
       }),
-       onRehydrateStorage: () => (state) => {
+      onRehydrateStorage: () => (state) => {
         state?.actions.setHasHydrated(true);
       },
     }

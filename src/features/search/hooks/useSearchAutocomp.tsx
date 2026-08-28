@@ -24,9 +24,6 @@ export function useSearchAutocomplete(query: string) {
       return;
     }
 
-    setIsSearching(true);
-    setSearchError(null);
-
     const delayDebounce = setTimeout(async () => {
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
@@ -35,27 +32,26 @@ export function useSearchAutocomplete(query: string) {
       const controller = new AbortController();
       abortControllerRef.current = controller;
 
+      setIsSearching(true);
+      setSearchError(null);
+
       try {
         const data = await searchLocations(trimmedQuery, controller.signal);
         
         if (abortControllerRef.current === controller) {
-          if (data.length > 0) {
+          if (data && data.length > 0) {
             setResults(data);
-            setSearchError(null);
           } else {
-            
-            if (results.length === 0) {
-              setSearchError('Город не найден. Проверьте правильность написания.');
-              setResults([]);
-            }
+            setResults([]);
+            setSearchError('Город не найден. Проверьте правильность написания.');
           }
         }
       } catch (error: unknown) {
         if (error instanceof DOMException && error.name === 'AbortError') return;
 
         if (abortControllerRef.current === controller) {
-          setSearchError('Ошибка сети при поиске.');
           setResults([]);
+          setSearchError('Ошибка сети при поиске.');
         }
       } finally {
         if (abortControllerRef.current === controller) {
@@ -66,8 +62,11 @@ export function useSearchAutocomplete(query: string) {
 
     return () => {
       clearTimeout(delayDebounce);
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
     };
-  }, [query, results.length]); 
+  }, [query]); 
 
   return { results, isSearching, searchError, setSearchError };
 }

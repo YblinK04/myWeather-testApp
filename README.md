@@ -45,7 +45,7 @@ npm install
 Создайте файл `.env.local` в корне проекта:
 
 ```env
-OPENWEATHER_API_KEY=your_api_key
+OWM_API_KEY=your_api_key
 ```
 
 Для работы приложения необходим API-ключ OpenWeather.

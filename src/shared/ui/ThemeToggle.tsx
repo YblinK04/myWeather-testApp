@@ -1,18 +1,22 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import { useTheme } from 'next-themes';
 import { Sun, Moon } from 'lucide-react';
-import { useWeatherTheme, useStoreActions, useStoreHasHydrated } from '@/store/selectors';
 
 export function ThemeToggle() {
-  const theme = useWeatherTheme();
-  const hasHydrated = useStoreHasHydrated();
-  const { setTheme } = useStoreActions(); 
+  const { theme, setTheme, resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
 
-  if (!hasHydrated) {
-    return <div className="h-9 w-9" />;
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return <div className="h-9 w-9" aria-hidden="true" />;
   }
 
-  const isDark = theme === 'dark';
+  const isDark = resolvedTheme === 'dark';
 
   return (
     <button
